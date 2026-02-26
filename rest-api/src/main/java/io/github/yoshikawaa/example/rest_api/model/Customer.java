@@ -5,6 +5,8 @@ import java.time.LocalDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.lang.Nullable;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -12,17 +14,25 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = false)
 public class Customer extends AbstractPersistableEntity<String> {
     @Id
+    @NotBlank
     private String email;
+    @NotBlank
     private String password;
+    @NotBlank
     private String name;
+    @NotNull
     private LocalDate registrationDate;
+    @NotNull
     private LocalDate birthDate;
+    @NotBlank
     private String phoneNumber;
+    @NotBlank
     private String address;
 
     /**
      * ユーザーロール（USER, ADMIN）
      */
+    @NotNull    
     private Role role;
 
     public static enum Role {
