@@ -1,11 +1,11 @@
 import { z } from "zod";
 
 export const CustomerSchema = z.object({
-  email: z.string().email(),
+  email: z.email(),
   name: z.string().nonempty(),
   password: z.string().nonempty(),
-  registrationDate: z.string().date(),
-  birthDate: z.string().date(),
+  registrationDate: z.iso.date(),
+  birthDate: z.iso.date(),
   phoneNumber: z.string().nonempty(),
   address: z.string().nonempty(),
   role: z.enum(["USER", "ADMIN"]),
