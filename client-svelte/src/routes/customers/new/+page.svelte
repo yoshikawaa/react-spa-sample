@@ -45,7 +45,7 @@
   	isSubmitting = true;
 	  try {
 	    await postCustomer(fetch, $state.snapshot(form));
-	    goto(`/customers`);
+	    goto("/customers");
 	  } catch (err) {
       if (err instanceof ApiError) {
         error(err.status, err.message);
