@@ -12,16 +12,7 @@
   import { Button } from "$lib/components/ui/button";
  
   let { data }: { data: PageData } = $props();
-  let form = $state({
-    email: "",
-    name: "",
-    password: "",
-    birthDate: "",
-    phoneNumber: "",
-    address: "",
-    registrationDate: new Date().toISOString().split("T")[0],
-    role: "USER"
-  } as Customer);
+  let form = $state(CustomerSchema.parse({}) as Customer);
   $effect(() => {
     form = { ...data.customer };
   });

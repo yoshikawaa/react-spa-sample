@@ -10,16 +10,7 @@
   import { Textarea } from "$lib/components/ui/textarea";
   import { Button } from "$lib/components/ui/button";
  
-  let form = $state({
-    email: "",
-    name: "",
-    password: "",
-    birthDate: "",
-    phoneNumber: "",
-    address: "",
-    registrationDate: new Date().toISOString().split("T")[0],
-    role: "USER"
-  } as Customer);
+  let form = $state(CustomerSchema.parse({}) as Customer);
   let touched = $state<Record<string, boolean>>({}); 
   let isSubmitting = $state(false);
 
