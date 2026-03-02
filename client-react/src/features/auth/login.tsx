@@ -1,0 +1,79 @@
+import { useEffect } from "react";
+import { useSubmit, useNavigation, useActionData, useNavigate } from "react-router";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input"
+import { Field, FieldGroup, FieldLabel, FieldSet } from "@/components/ui/field"
+import { postLogin } from "@/features/auth/api/auth";
+import  { type User, UserSchema } from "@/features/auth/types/user";
+
+export const loginAction = async ({ request, params }: { request: any, params: any }) => {
+  const formData = await request.formData();
+  const rawData = Object.fromEntries(formData);
+  const user: User = UserSchema.parse(rawData);
+
+  try {
+    await postLogin(user);
+    return { success: true, username: user.username };
+  } catch (error) {
+    return { success: false, error: "認証に失敗しました" };
+  }
+};
+
+export const Login = () => {
+  const submit = useSubmit();
+  const navigation = useNavigation();
+  const isSubmitting = navigation.state === "submitting";
+  const actionData = useActionData() as { success: boolean; username?: string };
+  const { user, login } = useAuth();
+  const navigate = useNavigate();
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<User>({
+    resolver: zodResolver(UserSchema),
+    mode: "onBlur",
+  });
+
+  const onSubmit = (data: User) => {
+    submit(data as any, { method: "post" });
+  };
+
+  useEffect(() => {
+    if (actionData?.success && actionData.username && !user) {
+      login({ username: actionData.username });
+      navigate("/customers");
+    }
+  }, [actionData, login, navigate, user]);
+
+  return (
+    <>
+      <h1 id="page-title" className="text-3xl font-bold text-center text-gray-800 mb-6">Login</h1>
+      <div className="w-full max-w-md">
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <FieldGroup>
+            <FieldSet>
+              <Field>
+                <FieldLabel>UserName</FieldLabel>
+                <Input {...register("username")} disabled={isSubmitting} />
+                <p className="text-red-500 text-sm">{errors.username?.message}</p>
+              </Field>
+              <Field>
+                <FieldLabel>Password</FieldLabel>
+                <Input {...register("password")} type="password" disabled={isSubmitting} />
+                <p className="text-red-500 text-sm">{errors.password?.message}</p>
+              </Field>
+            </FieldSet>
+            <Field orientation="horizontal">
+              <Button type="submit" disabled={isSubmitting}>{isSubmitting ? "Submitting..." : "Submit"}</Button>
+            </Field>
+          </FieldGroup>
+        </form>
+      </div>
+    </>
+  );
+}

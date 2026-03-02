@@ -16,7 +16,7 @@
   $effect(() => {
     form = { ...data.customer };
   });
-  let touched = $state<Record<string, boolean>>({}); 
+  let touched = $state<Record<string, boolean>>({});
 	let isSubmitting = $state(false);
 
   const validation = $derived(CustomerSchema.safeParse(form));

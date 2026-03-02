@@ -11,7 +11,7 @@
   import { Button } from "$lib/components/ui/button";
  
   let form = $state(CustomerSchema.parse({}) as Customer);
-  let touched = $state<Record<string, boolean>>({}); 
+  let touched = $state<Record<string, boolean>>({});
   let isSubmitting = $state(false);
 
   const validation = $derived(CustomerSchema.safeParse(form));

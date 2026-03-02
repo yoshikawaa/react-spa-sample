@@ -1,5 +1,6 @@
-import { ApiError } from "@/features/customers/types/api-error";
+import { ApiError } from "@/components/types/api-error";
 import type { Customer } from "@/features/customers/types/customer";
+import { getCsrfToken } from "@/components/utils/form";
 
 export const getCustomers =  async () => {
   const response = await fetch(
@@ -32,6 +33,7 @@ export const postCustomer =  async ({ customer }: { customer: Customer }) => {
       headers: {
         accept: "application/json",
         "Content-Type": "application/json",
+        "X-XSRF-TOKEN": getCsrfToken() ?? "",
       },
       body: JSON.stringify(customer),
     }
@@ -76,6 +78,7 @@ export const putCustomer =  async ({ customer }: { customer: Customer }) => {
       headers: {
         accept: "application/json",
         "Content-Type": "application/json",
+        "X-XSRF-TOKEN": getCsrfToken() ?? "",
       },
       body: JSON.stringify(customer),
     }
@@ -99,6 +102,7 @@ export const deleteCustomer =  async ({ email }: { email: string }) => {
       headers: {
         accept: "application/json",
         "Content-Type": "application/json",
+        "X-XSRF-TOKEN": getCsrfToken() ?? "",
       },
     }
   );
