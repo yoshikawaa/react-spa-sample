@@ -49,14 +49,14 @@ function Header() {
               <Link to="/customers" className="text-gray-300 hover:text-white">Customer List</Link>
             </li>
             <li className="flex items-center space-x-2">
-              {user ? (
-                <>
-                  <span className="text-gray-300">👤 {user.username}さん</span>
-                  <Button onClick={handleLogout} className="py-1 px-3">Logout</Button>
-                </>
-              ) : (
-                <Link to="/login" className="text-gray-300 hover:text-white">Login</Link>
-              )}
+            {user ? (
+              <>
+                <span className="text-gray-300">👤 {user.username}さん</span>
+                <Button onClick={handleLogout} className="py-1 px-3">Logout</Button>
+              </>
+            ) : (
+              <Link to="/" className="text-gray-300 hover:text-white">Login</Link>
+            )}
             </li>
           </ul>
         </div>

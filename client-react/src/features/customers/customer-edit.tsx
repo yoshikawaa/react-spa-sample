@@ -7,12 +7,13 @@ import { Textarea } from "@/components/ui/textarea"
 import { Field, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
 import { getCustomer, putCustomer } from "@/features/customers/api/customers";
 import  { type Customer, CustomerSchema } from "@/features/customers/types/customer";
+import { LoaderCircle } from "lucide-react";
 
 export const customerEditLoader = async ({ params }: { params: any }) => {
   return await getCustomer({ email: params.email });
 };
 
-export const customerEditAction = async ({ request, params }: { request: any, params: any }) => {
+export const customerEditAction = async ({ request }: { request: any }) => {
   const formData = await request.formData();
   const rawData = Object.fromEntries(formData);
   const customer: Customer = CustomerSchema.parse(rawData);
@@ -45,42 +46,53 @@ export const CustomerEdit = () => {
       <h1 id="page-title" className="text-3xl font-bold text-center text-gray-800 mb-6">Edit Customer</h1>
       <div className="w-full max-w-md">
         <form onSubmit={handleSubmit(onSubmit)}>
-          <FieldGroup>
-            <FieldSet>
-              <FieldLegend>Email</FieldLegend>
-              <FieldDescription>{customer.email}</FieldDescription>
-              <FieldGroup>
-                <Field>
-                  <FieldLabel>Name</FieldLabel>
-                  <Input {...register("name")} disabled={isSubmitting} />
-                  <p className="text-red-500 text-sm">{errors.name?.message}</p>
-                </Field>
-                <Field>
-                  <FieldLabel>Birth Date</FieldLabel>
-                  <Input {...register("birthDate")} disabled={isSubmitting} />
-                  <p className="text-red-500 text-sm">{errors.birthDate?.message}</p>
-                </Field>
-                <Field>
-                  <FieldLabel>Phone Number</FieldLabel>
-                  <Input {...register("phoneNumber")} disabled={isSubmitting} />
-                  <p className="text-red-500 text-sm">{errors.phoneNumber?.message}</p>
-                </Field>
-                <Field>
-                  <FieldLabel>Address</FieldLabel>
-                  <Textarea {...register("address")} disabled={isSubmitting} />
-                  <p className="text-red-500 text-sm">{errors.address?.message}</p>
-                </Field>
-              </FieldGroup>
-            </FieldSet>
-            <Field orientation="horizontal">
-              <input type="hidden" {...register("email")} />
-              <input type="hidden" {...register("password")} />
-              <input type="hidden" {...register("registrationDate")} />
-              <input type="hidden" {...register("role")} />
-              <Button type="submit" disabled={isSubmitting}>{isSubmitting ? "Submitting..." : "Submit"}</Button>
-              <Button asChild variant="outline" type="button"><Link to={`/customers/${customer.email}`}>Cancel</Link></Button>
-            </Field>
-          </FieldGroup>
+          <fieldset disabled={isSubmitting} className="contents">
+            <FieldGroup>
+              <FieldSet>
+                <FieldLegend>Email</FieldLegend>
+                <FieldDescription>{customer.email}</FieldDescription>
+                <FieldGroup>
+                  <Field>
+                    <FieldLabel>Name</FieldLabel>
+                    <Input {...register("name")} />
+                    <p className="text-red-500 text-sm">{errors.name?.message}</p>
+                  </Field>
+                  <Field>
+                    <FieldLabel>Birth Date</FieldLabel>
+                    <Input {...register("birthDate")} />
+                    <p className="text-red-500 text-sm">{errors.birthDate?.message}</p>
+                  </Field>
+                  <Field>
+                    <FieldLabel>Phone Number</FieldLabel>
+                    <Input {...register("phoneNumber")} />
+                    <p className="text-red-500 text-sm">{errors.phoneNumber?.message}</p>
+                  </Field>
+                  <Field>
+                    <FieldLabel>Address</FieldLabel>
+                    <Textarea {...register("address")} />
+                    <p className="text-red-500 text-sm">{errors.address?.message}</p>
+                  </Field>
+                </FieldGroup>
+              </FieldSet>
+              <Field orientation="horizontal">
+                <input type="hidden" {...register("email")} />
+                <input type="hidden" {...register("password")} />
+                <input type="hidden" {...register("registrationDate")} />
+                <input type="hidden" {...register("role")} />
+                <Button type="submit">
+                {isSubmitting ? (
+                  <>
+                    <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
+                    Submitting...
+                  </>
+                ) : (
+                  "Submit"
+                )}
+                </Button>
+                <Button asChild variant="outline" type="button"><Link to={`/customers/${customer.email}`}>Cancel</Link></Button>
+              </Field>
+            </FieldGroup>
+          </fieldset>
         </form>
       </div>
     </>

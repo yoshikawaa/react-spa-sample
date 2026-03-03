@@ -5,7 +5,9 @@ declare global {
 		// interface Error {}
 		// interface Locals {}
 		// interface PageData {}
-		// interface PageState {}
+		interface PageState {
+			error?: import('$lib/types/api-error').ApiError | Error | Null
+		}
 		// interface Platform {}
 	}
 }

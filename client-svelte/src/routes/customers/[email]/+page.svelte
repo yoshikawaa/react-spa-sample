@@ -1,8 +1,6 @@
 <script lang="ts">
   import type { PageData } from './$types';
   import { goto } from '$app/navigation';
-  import { error } from '@sveltejs/kit';
-  import { ApiError } from "$lib/types/api-error";
   import { deleteCustomer } from '$lib/api/customers';
   import { Button } from "$lib/components/ui/button";
   import CustomerDeleteDialog from "./customer-delete-dialog.svelte";
@@ -14,10 +12,7 @@
       await deleteCustomer(fetch, email);
       goto("/customers");
   	} catch (err) {
-      if (err instanceof ApiError) {
-        error(err.status, err.message);
-      }
-      error(500, "システムエラーが発生しました");
+      goto("/error", { state: { error: err } });
     }
   };
 </script>

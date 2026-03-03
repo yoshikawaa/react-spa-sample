@@ -1,8 +1,23 @@
 <script lang="ts">
   import * as AlertDialog from "$lib/components/ui/alert-dialog";
   import { buttonVariants } from "$lib/components/ui/button";
+  import { LoaderCircle } from "lucide-svelte";
 
   let { onDelete }: { onDelete: () => Promise<void> } = $props();
+
+  let open = $state(false);
+  let isDeleting = $state(false);
+
+  const onclick = async (e: MouseEvent) => {
+    e.preventDefault();    
+    isDeleting = true;
+    try {
+      await onDelete();
+      open = false;
+    } finally {
+      isDeleting = false;
+    }
+  };  
 </script>
 
 <AlertDialog.Root>
@@ -17,7 +32,14 @@
     </AlertDialog.Header>
     <AlertDialog.Footer>
       <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
-      <AlertDialog.Action onclick={onDelete}>Continue</AlertDialog.Action>
+      <AlertDialog.Action {onclick} disabled={isDeleting}>
+      {#if isDeleting}
+        <LoaderCircle class="mr-2 h-4 w-4 animate-spin" />
+        Deleting...
+      {:else}
+        Continue
+      {/if}
+      </AlertDialog.Action>
     </AlertDialog.Footer>
   </AlertDialog.Content>
 </AlertDialog.Root>

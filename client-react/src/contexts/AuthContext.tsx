@@ -10,10 +10,21 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(() => {
+    const saved = localStorage.getItem("auth_user");
+    return saved ? JSON.parse(saved) : null;
+  });
 
-  const login = (userData: User) => setUser(userData);
-  const logout = () => setUser(null);
+  const login = (userData: User) => {
+    setUser(userData);
+    localStorage.setItem("auth_user", JSON.stringify(userData)); // 保存
+  };
+
+  const logout = () => {
+    setUser(null);
+    localStorage.removeItem("auth_user"); // 削除
+  };
+
 
   return (
     <AuthContext.Provider value={{ user, login, logout }}>

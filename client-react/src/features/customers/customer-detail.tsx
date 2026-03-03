@@ -8,7 +8,7 @@ export const customerDetailLoader = async ({ params }: { params: any }) => {
   return await getCustomer({ email: params.email });
 };
 
-export const customerDeleteAction = async ({ request, params }: { request: any, params: any }) => {
+export const customerDeleteAction = async ({ params }: { params: any }) => {
   await deleteCustomer({ email: params.email });
   return redirect("/customers");
 };
