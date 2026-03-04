@@ -41,7 +41,7 @@
   };
 </script>
 
-<h1 id="page-title" class="text-3xl font-bold text-center text-gray-800 mb-6">New Customer</h1>
+<h1 id="page-title" class="text-3xl font-bold text-center text-gray-800 mb-6">Login</h1>
 <div class="w-full max-w-md">
   <form {onsubmit}>
     <fieldset disabled={isSubmitting} class="contents">
