@@ -20,7 +20,7 @@ function Layout({ children }: LayoutProps) {
       <div className="bg-gray-900 min-h-dvh">
         <Header />
         <div className="container mx-auto px-4 flex items-center justify-center min-h-[80vh]">
-          <div className="bg-white shadow-md rounded-lg p-8">
+          <div className="bg-white shadow-md rounded-lg p-8 min-w-[400px]">
             {children ?? <Outlet />}
           </div>
         </div>

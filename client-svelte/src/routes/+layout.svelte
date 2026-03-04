@@ -42,7 +42,7 @@
     </div>
   </nav>
   <div class="container mx-auto px-4 flex items-center justify-center min-h-[80vh]">
-    <div class="bg-white shadow-md rounded-lg p-8">
+    <div class="bg-white shadow-md rounded-lg p-8 min-w-[400px]">
       {@render children()} <!-- ここに各ページのコンテンツが入ります -->
     </div>
   </div>
