@@ -12,7 +12,6 @@ export const postLogin =  async (fetch: typeof globalThis.fetch, user: User) => 
         "Content-Type": "application/x-www-form-urlencoded",
       },
       body: new URLSearchParams(user),
-      credentials: "include",
     }
   );
 
@@ -28,10 +27,6 @@ export const postLogout =  async (fetch: typeof globalThis.fetch) => {
     "/api/logout",
     {
       method: "POST",
-      headers: {
-        "X-XSRF-TOKEN": getCsrfToken() ?? "",
-      },
-      credentials: "include",
     }
   );
 

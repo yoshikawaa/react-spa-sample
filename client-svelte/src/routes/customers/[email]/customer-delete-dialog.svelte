@@ -1,23 +1,21 @@
 <script lang="ts">
+  import { applyAction, enhance } from '$app/forms';
+  import type { SubmitFunction } from "./$types";
   import * as AlertDialog from "$lib/components/ui/alert-dialog";
   import { buttonVariants } from "$lib/components/ui/button";
   import { LoaderCircle } from "lucide-svelte";
 
-  let { onDelete }: { onDelete: () => Promise<void> } = $props();
+  let { action }: { action: string } = $props();
 
-  let open = $state(false);
   let isDeleting = $state(false);
 
-  const onclick = async (e: MouseEvent) => {
-    e.preventDefault();    
+  const handleDefault: SubmitFunction = () => {
     isDeleting = true;
-    try {
-      await onDelete();
-      open = false;
-    } finally {
+    return async ({ result }) => {
+      await applyAction(result);
       isDeleting = false;
-    }
-  };  
+    };
+  };
 </script>
 
 <AlertDialog.Root>
@@ -32,14 +30,16 @@
     </AlertDialog.Header>
     <AlertDialog.Footer>
       <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
-      <AlertDialog.Action {onclick} disabled={isDeleting}>
-      {#if isDeleting}
-        <LoaderCircle class="mr-2 h-4 w-4 animate-spin" />
-        Deleting...
-      {:else}
-        Continue
-      {/if}
-      </AlertDialog.Action>
+      <form method="POST" {action} use:enhance={handleDefault}>
+        <AlertDialog.Action type="submit" disabled={isDeleting}>
+          {#if isDeleting}
+            <LoaderCircle class="mr-2 h-4 w-4 animate-spin" />
+            Deleting...
+          {:else}
+            Continue
+          {/if}
+        </AlertDialog.Action>
+      </form>
     </AlertDialog.Footer>
   </AlertDialog.Content>
 </AlertDialog.Root>

@@ -1,49 +1,52 @@
 <script lang="ts">
-  import { goto } from '$app/navigation';
+  import { applyAction, enhance } from '$app/forms';
+  import type { SubmitFunction } from './$types';
+  import { UserSchema, type User } from "$lib/types/user";
   import { formatErrors } from "$lib/utils/form";
-  import { type User, UserSchema } from "$lib/types/user";
   import { auth, type UserInfo } from '$lib/auth.svelte';
-  import { postLogin } from "$lib/api/auth";
   import * as Field from "$lib/components/ui/field";
   import { Input } from "$lib/components/ui/input";
   import { Button } from "$lib/components/ui/button";
   import { LoaderCircle } from "lucide-svelte";
  
+  let { form: actionResult } = $props();
+
   let form = $state(UserSchema.parse({}) as User);
   let touched = $state<Record<string, boolean>>({});
   let isSubmitting = $state(false);
 
   const validation = $derived(UserSchema.safeParse(form));
-  const errors = $derived(validation.success ? {} : formatErrors(validation.error));
+  const errors = $derived({
+  ...actionResult?.errors,
+  ...(validation.success ? {} : formatErrors(validation.error)),
+});
 
   const onblur = (e: FocusEvent) => {
     const target = e.target as HTMLInputElement;
     touched[target.name] = true;
   };
 
-  const onsubmit = async (e: SubmitEvent) => {
-    e.preventDefault();
+  const handleSubmit: SubmitFunction = () => {
     touched = {
       username: true,
-      password: true,
+      password: true
     };
     if (!validation.success) return;
-  	isSubmitting = true;
-	  try {
-	    await postLogin(fetch, $state.snapshot(form));
-      auth.login({ username: form.username } as UserInfo);
-	    goto("/customers");
-	  } catch (err) {
-      goto("/error", { state: { error: err } });
-    } finally {
-	  isSubmitting = false;
-	}
+    isSubmitting = true;
+
+    return async ({ result }) => {
+      if (result.type === 'success' || result.type === 'redirect') {
+        auth.login({ username: form.username } as UserInfo);
+      }
+      await applyAction(result);
+      isSubmitting = false;
+    };
   };
 </script>
 
-<h1 id="page-title" class="text-3xl font-bold text-center text-gray-800 mb-6">Login</h1>
+<h1 class="text-3xl font-bold text-center text-gray-800 mb-6">Login</h1>
 <div class="w-full max-w-md">
-  <form {onsubmit}>
+  <form method="POST" action="?/login" use:enhance={handleSubmit}>
     <fieldset disabled={isSubmitting} class="contents">
       <Field.Group>
         <Field.Set>

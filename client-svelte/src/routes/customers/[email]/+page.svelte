@@ -1,20 +1,9 @@
 <script lang="ts">
   import type { PageData } from './$types';
-  import { goto } from '$app/navigation';
-  import { deleteCustomer } from '$lib/api/customers';
   import { Button } from "$lib/components/ui/button";
   import CustomerDeleteDialog from "./customer-delete-dialog.svelte";
  
   let { data }: { data: PageData } = $props();
-
-  const onDelete = async (fetch: typeof window.fetch, email: string) => {
-    try {
-      await deleteCustomer(fetch, email);
-      goto("/customers");
-  	} catch (err) {
-      goto("/error", { state: { error: err } });
-    }
-  };
 </script>
 
 <h1 id="page-title" class="text-3xl font-bold text-center text-gray-800 mb-6">Customer Detail</h1>
@@ -81,4 +70,4 @@
   </table>
 </div>
 <Button><a href={`/customers/${data.customer.email}/edit`}>Edit Customer</a></Button>
-<CustomerDeleteDialog onDelete={() => onDelete(fetch, data.customer.email)} />
+<CustomerDeleteDialog action="?/delete" />

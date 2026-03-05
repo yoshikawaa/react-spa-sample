@@ -1,6 +1,8 @@
 <script lang="ts">
 	import './layout.css';
 	import favicon from '$lib/assets/favicon.svg';
+  import { applyAction, enhance } from '$app/forms';
+  import type { SubmitFunction } from './$types';
   import { auth } from '$lib/auth.svelte';
   import { postLogout } from '$lib/api/auth';
   import { goto } from '$app/navigation';
@@ -8,15 +10,14 @@
 
 	let { children } = $props();
 
-  const onclick = async () => {
-    try {
-      await postLogout(fetch);
-      auth.logout();
-      goto("/");
-    } catch (err) {
-
-    }
-  }
+  const handleSubmit: SubmitFunction = () => {
+    return async ({ result }) => {
+      if (result.type === 'redirect') {
+        auth.logout();
+      }
+      await applyAction(result);
+    };
+  };
 
 </script>
 
@@ -33,7 +34,9 @@
         <li class="flex items-center space-x-2">
         {#if auth.user}
           <span class="text-gray-300">👤 {auth.user.username}さん</span>
-          <Button {onclick} class="py-1 px-3">Logout</Button>
+          <form method="POST" action="/?/logout" use:enhance={handleSubmit}>
+            <Button type="submit" class="py-1 px-3">Logout</Button>
+          </form>
         {:else}
           <a href="/" class="text-gray-300 hover:text-white">Login</a>
         {/if}

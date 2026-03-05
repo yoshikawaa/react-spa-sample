@@ -1,9 +1,9 @@
-import type { PageLoad } from './$types';
+import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
 import { ApiError } from "$lib/types/api-error";
 import { getCustomers } from '$lib/api/customers';
 
-export const load: PageLoad = async ({ fetch }) => {
+export const load: PageServerLoad = async ({ fetch }) => {
   try {
     const customers = await getCustomers(fetch);
     return {

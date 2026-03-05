@@ -11,7 +11,6 @@ export const getCustomers = async (fetch: typeof globalThis.fetch) => {
         accept: "application/json",
         "Content-Type": "application/json",
       },
-      credentials: "include",
     }
   );
     
@@ -34,10 +33,8 @@ export const postCustomer =  async (fetch: typeof globalThis.fetch, customer: Cu
       headers: {
         accept: "application/json",
         "Content-Type": "application/json",
-        "X-XSRF-TOKEN": getCsrfToken() ?? "",
       },
       body: JSON.stringify(customer),
-      credentials: "include",
     }
   );
 
@@ -57,7 +54,6 @@ export const getCustomer = async (fetch: typeof globalThis.fetch, email: string)
         accept: "application/json",
         "Content-Type": "application/json",
       },
-      credentials: "include",
     }
   );
 
@@ -81,10 +77,8 @@ export const putCustomer =  async (fetch: typeof globalThis.fetch, customer: Cus
       headers: {
         accept: "application/json",
         "Content-Type": "application/json",
-        "X-XSRF-TOKEN": getCsrfToken() ?? "",
       },
       body: JSON.stringify(customer),
-      credentials: "include",
     }
   );
 
@@ -106,9 +100,7 @@ export const deleteCustomer =  async (fetch: typeof globalThis.fetch, email: str
       headers: {
         accept: "application/json",
         "Content-Type": "application/json",
-        "X-XSRF-TOKEN": getCsrfToken() ?? "",
       },
-      credentials: "include",
     }
   );
 
