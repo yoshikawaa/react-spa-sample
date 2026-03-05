@@ -1,4 +1,4 @@
-import { useSubmit, useNavigation, Link, redirect } from "react-router";
+import { useSubmit, useNavigation, Link, redirect, data, type ActionFunctionArgs } from "react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
@@ -9,15 +9,36 @@ import { postCustomer } from "@/features/customers/api/customers";
 import  { type Customer, CustomerSchema } from "@/features/customers/types/customer";
 import { LoaderCircle } from "lucide-react";
 
-export const customerNewAction = async ({ request }: { request: any }) => {
+export const action = async ({ request }: ActionFunctionArgs) => {
   const formData = await request.formData();
   const rawData = Object.fromEntries(formData);
-  const customer: Customer = CustomerSchema.parse(rawData);
-  await postCustomer({ customer });
-  return redirect("/customers");
+  
+  const validationResult = CustomerSchema.safeParse(rawData);
+  if (!validationResult.success) {
+    return data({ error: "入力内容が正しくありません" }, { status: 400 });
+  }
+
+  const cookie = request.headers.get("Cookie");
+  try {
+    const apiResponse = await postCustomer(
+      validationResult.data,
+      cookie ? { Cookie: cookie } : {}
+    );
+    
+    const setCookie = apiResponse.headers.get("set-cookie");
+    return redirect("/customers", {
+      headers: setCookie ? { "Set-Cookie": setCookie } : {},
+    });
+  } catch (err: any) {
+    return data(
+      { error: err.message || "システムエラーが発生しました" }, 
+      { status: err.status || 500 }
+    );
+  }
 };
 
-export const CustomerNew = () => {
+
+export default function CustomerNewPage() {
   const submit = useSubmit();
   const navigation = useNavigation();
   const isSubmitting = navigation.state === "submitting";

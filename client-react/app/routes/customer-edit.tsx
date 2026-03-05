@@ -1,4 +1,4 @@
-import { useLoaderData, useSubmit, useNavigation, Link, redirect } from "react-router";
+import { useLoaderData, useSubmit, useNavigation, Link, redirect, data, type LoaderFunctionArgs, type ActionFunctionArgs } from "react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
@@ -9,19 +9,42 @@ import { getCustomer, putCustomer } from "@/features/customers/api/customers";
 import  { type Customer, CustomerSchema } from "@/features/customers/types/customer";
 import { LoaderCircle } from "lucide-react";
 
-export const customerEditLoader = async ({ params }: { params: any }) => {
-  return await getCustomer({ email: params.email });
+export const loader = async ({ params, request }: LoaderFunctionArgs) => {
+  const email = params.email;
+  if (!email) throw data("Email is required", { status: 400 });
+  const cookie = request.headers.get("Cookie");
+  return await getCustomer(email, cookie ? { Cookie: cookie } : {});
 };
 
-export const customerEditAction = async ({ request }: { request: any }) => {
+export const action = async ({ request }: ActionFunctionArgs) => {
   const formData = await request.formData();
   const rawData = Object.fromEntries(formData);
-  const customer: Customer = CustomerSchema.parse(rawData);
-  await putCustomer({ customer });
-  return redirect(`/customers/${customer.email}`);
+  
+  const validationResult = CustomerSchema.safeParse(rawData);
+  if (!validationResult.success) {
+    return data({ error: "入力内容が正しくありません" }, { status: 400 });
+  }
+
+  const cookie = request.headers.get("Cookie");
+  try {
+    const apiResponse = await putCustomer(
+      validationResult.data,
+      cookie ? { Cookie: cookie } : {}
+    );
+    
+    const setCookie = apiResponse.headers.get("set-cookie");
+    return redirect(`/customers/${validationResult.data.email}`, {
+      headers: setCookie ? { "Set-Cookie": setCookie } : {},
+    });
+  } catch (err: any) {
+    return data(
+      { error: err.message || "システムエラーが発生しました" }, 
+      { status: err.status || 500 }
+    );
+  }
 };
 
-export const CustomerEdit = () => {
+export default function CustomerEditPage() {
   const customer = useLoaderData() as Customer;
   const submit = useSubmit();
   const navigation = useNavigation();

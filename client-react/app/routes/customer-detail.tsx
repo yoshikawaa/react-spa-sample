@@ -1,19 +1,40 @@
-import { useLoaderData, Link, redirect } from "react-router";
+import { useLoaderData, Link, redirect, data, type LoaderFunctionArgs, type ActionFunctionArgs } from "react-router";
 import { Button } from "@/components/ui/button";
 import { getCustomer, deleteCustomer } from "@/features/customers/api/customers";
 import type { Customer } from "@/features/customers/types/customer";
 import { CustomerDeleteDialog } from "@/features/customers/customer-delete-dialog";
 
-export const customerDetailLoader = async ({ params }: { params: any }) => {
-  return await getCustomer({ email: params.email });
+export const loader = async ({ params, request }: LoaderFunctionArgs) => {
+  const email = params.email;
+  if (!email) throw new Response("Not Found", { status: 404 });  
+  const cookie = request.headers.get("Cookie");
+  return await getCustomer(email, cookie ? { Cookie: cookie } : {});
 };
 
-export const customerDeleteAction = async ({ params }: { params: any }) => {
-  await deleteCustomer({ email: params.email });
-  return redirect("/customers");
+export const action = async ({ params, request }: ActionFunctionArgs) => {
+  const email = params.email;
+  if (!email) throw new Response("Not Found", { status: 404 });  
+
+  const cookie = request.headers.get("Cookie");
+  try {
+    const apiResponse = await deleteCustomer(
+      email,
+      cookie ? { Cookie: cookie } : {}
+    );
+
+    const setCookie = apiResponse.headers.get("set-cookie");
+    return redirect("/customers", {
+      headers: setCookie ? { "Set-Cookie": setCookie } : {},
+    });
+  } catch (err: any) {
+    return data(
+      { error: err.message || "システムエラーが発生しました" },
+      { status: err.status || 500 }
+    );
+  }
 };
 
-export const CustomerDetail = () => {
+export default function CustomerDetailPage() {
   const customer = useLoaderData() as Customer;
   
   return (

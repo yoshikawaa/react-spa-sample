@@ -1,14 +1,15 @@
-import { useLoaderData, Link } from "react-router";
+import { useLoaderData, Link, type LoaderFunctionArgs } from "react-router";
 import { Button } from "@/components/ui/button";
 import { getCustomers } from "@/features/customers/api/customers";
 import type { Customer } from "@/features/customers/types/customer";
 import { FilterableCustomerTable } from "@/features/customers/data-table";
 
-export const customerListLoader = async () => {
-  return await getCustomers();
+export const loader = async ({ request }: LoaderFunctionArgs) => {
+  const cookie = request.headers.get("Cookie");
+  return await getCustomers(cookie ? { Cookie: cookie } : {});
 };
 
-export const CustomerList = () => {
+export default function CustomerListPage() {
   const customers = useLoaderData() as Customer[];
 
   return (

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 
 interface User { username: string }
 interface AuthContextType {
@@ -10,19 +10,30 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(() => {
+  const [user, setUser] = useState<User | null>(null);
+  useEffect(() => {
     const saved = localStorage.getItem("auth_user");
-    return saved ? JSON.parse(saved) : null;
-  });
+    if (saved) {
+      try {
+        setUser(JSON.parse(saved));
+      } catch (e) {
+        localStorage.removeItem("auth_user");
+      }
+    }
+  }, []);
 
   const login = (userData: User) => {
     setUser(userData);
-    localStorage.setItem("auth_user", JSON.stringify(userData)); // 保存
+    if (typeof window !== "undefined") {
+      localStorage.setItem("auth_user", JSON.stringify(userData));
+    }
   };
 
   const logout = () => {
     setUser(null);
-    localStorage.removeItem("auth_user"); // 削除
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("auth_user");
+    }
   };
 
 

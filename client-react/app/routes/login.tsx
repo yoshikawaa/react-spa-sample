@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useSubmit, useNavigation, useActionData, useNavigate } from "react-router";
+import { useSubmit, useNavigation, useActionData, useNavigate, type ActionFunctionArgs, data } from "react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAuth } from "@/contexts/AuthContext";
@@ -10,20 +10,31 @@ import { postLogin } from "@/features/auth/api/auth";
 import  { type User, UserSchema } from "@/features/auth/types/user";
 import { LoaderCircle } from "lucide-react";
 
-export const loginAction = async ({ request }: { request: any }) => {
+export const action = async ({ request }: ActionFunctionArgs) => {
   const formData = await request.formData();
   const rawData = Object.fromEntries(formData);
-  const user: User = UserSchema.parse(rawData);
+
+  const validationResult = UserSchema.safeParse(rawData);
+  if (!validationResult.success) {
+    return { success: false, error: "入力内容が正しくありません" };
+  }
 
   try {
-    await postLogin(user);
-    return { success: true, username: user.username };
+    const apiResponse = await postLogin(validationResult.data);
+    const setCookie = apiResponse.headers.get("set-cookie");
+
+    return data(
+      { success: true, username: validationResult.data.username },
+      {
+        headers: setCookie ? { "Set-Cookie": setCookie } : {},
+      }
+    );
   } catch (error) {
     return { success: false, error: "認証に失敗しました" };
   }
 };
 
-export const Login = () => {
+export default function LoginPage() {
   const submit = useSubmit();
   const navigation = useNavigation();
   const isSubmitting = navigation.state === "submitting";
