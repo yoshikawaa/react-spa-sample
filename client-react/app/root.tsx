@@ -2,10 +2,10 @@ import "./index.css";
 import type { ReactNode } from "react";
 import { Link, Links, Meta, Outlet, Scripts, ScrollRestoration, useFetcher, redirect, useNavigation, type ActionFunctionArgs, useRouteError, isRouteErrorResponse } from "react-router";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
-import { LoaderCircle } from "lucide-react";
-import { Button } from "@/components/ui/button"; 
 import { postLogout } from "@/features/auth/api/auth";
 import { ApiError } from "@/components/types/api-error";
+import { Button } from "@/components/ui/button"; 
+import { LoaderCircle } from "lucide-react";
 
 export const action = async ({ request }: ActionFunctionArgs) => {
   const cookie = request.headers.get("Cookie");
@@ -43,7 +43,6 @@ export default function App() {
                 {isLoading ? (
                   <div className="flex items-center justify-center py-20">
                     <LoaderCircle className="animate-spin" />
-                    <p className="text-gray-500 font-medium">Loading...</p>
                   </div>
                 ) : (
                   <Outlet />

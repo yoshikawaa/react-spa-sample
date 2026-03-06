@@ -21,6 +21,7 @@ export const CustomerEdit = ({ customer }: { customer: Customer }) => {
   const {
     register,
     handleSubmit,
+    setError: setFieldErrors,
     formState: { errors },
   } = useForm<Customer>({
     resolver: zodResolver(CustomerSchema),
@@ -31,7 +32,15 @@ export const CustomerEdit = ({ customer }: { customer: Customer }) => {
   const onSubmit = async (data: Customer) => {
     setIsSubmitting(true);
     try {
-      await putCustomerAction(data);
+      const result = await putCustomerAction(data);
+      if (result?.errors) {
+        Object.entries(result.errors).forEach(([name, message]) => {
+          setFieldErrors(name as keyof Customer, {
+            type: "server",
+            message: message as string,
+          });
+        });
+      }
     } catch (err: any) {
       if (err?.digest?.includes("NEXT_REDIRECT") || err?.message === "NEXT_REDIRECT") {
         throw err;

@@ -14,22 +14,15 @@ export default function Error({
     console.error(error);
   }, [error]);
 
-  if (typeof error.status === 'number' && (error.message || error.statusText)) {
+  const status = error.status ?? (error as any).cause?.status;
+  const message = error.message || error.statusText || "エラーが発生しました";
+
+  if (status) {
     return (
       <div style={{ color: 'red' }}>
         <h1>APIエラーが発生しました</h1>
-        <p>ステータス: {error.status}</p>
-        <p>メッセージ: {error.message}</p>
-      </div>
-    );
-  }
-
-  if (error.status && error.statusText) {
-    return (
-      <div style={{ color: 'red' }}>
-        <h1>エラーが発生しました</h1>
-        <p>ステータス: {error.status}</p>
-        <p>メッセージ: {error.statusText}</p>
+        <p>ステータス: {status}</p>
+        <p>メッセージ: {message}</p>
       </div>
     );
   }

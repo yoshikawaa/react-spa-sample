@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -23,6 +23,7 @@ export const CustomerNew = () => {
   const {
     register,
     handleSubmit,
+    setError: setFieldErrors,
     formState: { errors },
   } = useForm<Customer>({
     resolver: zodResolver(CustomerSchema),
@@ -35,9 +36,16 @@ export const CustomerNew = () => {
 
   const onSubmit = async (data: Customer) => {
     setIsSubmitting(true);
-    setError(null);
     try {
-      await postCustomerAction(data);
+      const result = await postCustomerAction(data);
+      if (result?.errors) {
+        Object.entries(result.errors).forEach(([name, message]) => {
+          setFieldErrors(name as keyof Customer, {
+            type: "server",
+            message: message as string,
+          });
+        });
+      }
     } catch (err: any) {
       if (err?.message === "NEXT_REDIRECT" || err?.digest?.includes("NEXT_REDIRECT")) {
         throw err;

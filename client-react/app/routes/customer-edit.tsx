@@ -1,6 +1,8 @@
-import { useLoaderData, useSubmit, useNavigation, Link, redirect, data, type LoaderFunctionArgs, type ActionFunctionArgs } from "react-router";
+import { useEffect } from "react";
+import { useLoaderData, useSubmit, useNavigation, Link, redirect, data, useActionData, type LoaderFunctionArgs, type ActionFunctionArgs } from "react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { formatErrors } from "@/components/utils/form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -36,7 +38,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     const validationResult = CustomerSchema.safeParse(updatedCustomer);
     if (!validationResult.success) {
-      return data({ error: "入力内容が正しくありません" }, { status: 400 });
+      return data({ fieldErrors: formatErrors(validationResult.error) }, { status: 400 });
     }
 
     const apiResponse = await putCustomer(
@@ -61,16 +63,29 @@ export default function CustomerEditPage() {
   const submit = useSubmit();
   const navigation = useNavigation();
   const isSubmitting = navigation.state === "submitting";
+  const actionData = useActionData<{ fieldErrors?: Record<string, string> }>();
 
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<Customer>({
     resolver: zodResolver(CustomerSchema),
     defaultValues: customer,
     mode: "onBlur",
   });
+
+  useEffect(() => {
+    if (actionData?.fieldErrors) {
+      Object.entries(actionData.fieldErrors).forEach(([name, message]) => {
+        setError(name as keyof Customer, {
+          type: "server",
+          message: message as string,
+        });
+      });
+    }
+  }, [actionData, setError]);
 
   const onSubmit = (data: Customer) => {
     submit(data as any, { method: "put" });
