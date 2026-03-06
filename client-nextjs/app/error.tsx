@@ -14,7 +14,7 @@ export default function Error({
     console.error(error);
   }, [error]);
 
-  if (error instanceof ApiError) {
+  if (typeof error.status === 'number' && (error.message || error.statusText)) {
     return (
       <div style={{ color: 'red' }}>
         <h1>APIエラーが発生しました</h1>

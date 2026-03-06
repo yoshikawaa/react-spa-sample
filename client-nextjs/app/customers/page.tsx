@@ -1,7 +1,7 @@
-"use client"; // 既存のコンポーネントがブラウザ動作前提のため
-
+import { getCustomers } from "@/features/customers/api/customers";
 import { CustomerList } from "@/features/customers/customer-list";
 
-export default function CustomersPage() {
-  return <CustomerList />;
+export default async function CustomersPage() {
+  const customers = await getCustomers();
+  return <CustomerList customers={customers} />;
 }

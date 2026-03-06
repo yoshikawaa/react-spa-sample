@@ -1,19 +1,20 @@
 "use client";
 
+import { useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
-import { postLogout } from "@/features/auth/api/auth";
+import { logoutAction } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
 
 export function Header() {
   const { user, logout } = useAuth();
-  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
 
-  const handleLogout = async () => {
-    await postLogout();
-    logout();
-    router.push("/");
+  const handleLogout = () => {
+    startTransition(async () => {
+      await logoutAction();
+      logout();
+    });
   };
 
   return (
@@ -28,7 +29,13 @@ export function Header() {
           {user ? (
             <>
               <span className="text-gray-300">👤 {user.username}さん</span>
-              <Button onClick={handleLogout} className="py-1 px-3">Logout</Button>
+              <Button
+                onClick={handleLogout}
+                className="py-1 px-3"
+                disabled={isPending}
+              >
+                Logout
+              </Button>
             </>
           ) : (
             <Link href="/" className="text-gray-300 hover:text-white">Login</Link>

@@ -2,13 +2,14 @@
 	import './layout.css';
 	import favicon from '$lib/assets/favicon.svg';
   import { applyAction, enhance } from '$app/forms';
+  import { navigating } from '$app/state';
   import type { SubmitFunction } from './$types';
   import { auth } from '$lib/auth.svelte';
-  import { postLogout } from '$lib/api/auth';
-  import { goto } from '$app/navigation';
 	import { Button } from "$lib/components/ui/button";
+  import { LoaderCircle } from "lucide-svelte";
 
 	let { children } = $props();
+  const isLoading = $derived(!!navigating.to);
 
   const handleSubmit: SubmitFunction = () => {
     return async ({ result }) => {
@@ -46,7 +47,13 @@
   </nav>
   <div class="container mx-auto px-4 flex items-center justify-center min-h-[80vh]">
     <div class="bg-white shadow-md rounded-lg p-8 min-w-[400px]">
+    {#if isLoading}
+      <div class="flex items-center justify-center py-20">
+        <LoaderCircle class="animate-spin" />
+      </div>
+    {:else}
       {@render children()} <!-- ここに各ページのコンテンツが入ります -->
+    {/if}
     </div>
   </div>
 </div>

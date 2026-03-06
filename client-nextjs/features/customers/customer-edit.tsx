@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
@@ -9,13 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Field, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
-import { getCustomer, putCustomer } from "@/features/customers/api/customers";
+import { putCustomerAction } from "@/app/actions/customers"
 import  { type Customer, CustomerSchema } from "@/features/customers/types/customer";
 import { LoaderCircle } from "lucide-react";
 
-export const CustomerEdit = ({ email }: { email: string }) => {
-  const router = useRouter();
-  const [isLoading, setIsLoading] = useState(true);
+export const CustomerEdit = ({ customer }: { customer: Customer }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
@@ -24,43 +21,26 @@ export const CustomerEdit = ({ email }: { email: string }) => {
   const {
     register,
     handleSubmit,
-    reset,
     formState: { errors },
   } = useForm<Customer>({
     resolver: zodResolver(CustomerSchema),
+    defaultValues: customer,
     mode: "onBlur",
   });
-
-  useEffect(() => {
-    const fetchCustomer = async () => {
-      try {
-        const data = await getCustomer({ email });
-        reset(data);
-      } catch (err) {
-        setError(err);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchCustomer();
-  }, [email, reset]);
 
   const onSubmit = async (data: Customer) => {
     setIsSubmitting(true);
     try {
-      await putCustomer({ customer: data });
-      router.push(`/customers/${data.email}`);
-      router.refresh();
-    } catch (err) {
+      await putCustomerAction(data);
+    } catch (err: any) {
+      if (err?.digest?.includes("NEXT_REDIRECT") || err?.message === "NEXT_REDIRECT") {
+        throw err;
+      }
       setError(err);
     } finally {
       setIsSubmitting(false);
     }
   };
-
-  if (isLoading) {
-    return <div className="flex justify-center"><LoaderCircle className="animate-spin" /></div>;
-  }
 
   return (
     <>
@@ -71,7 +51,7 @@ export const CustomerEdit = ({ email }: { email: string }) => {
             <FieldGroup>
               <FieldSet>
                 <FieldLegend>Email</FieldLegend>
-                <FieldDescription>{email}</FieldDescription>
+                <FieldDescription>{customer.email}</FieldDescription>
                 <FieldGroup>
                   <Field>
                     <FieldLabel>Name</FieldLabel>
@@ -97,9 +77,6 @@ export const CustomerEdit = ({ email }: { email: string }) => {
               </FieldSet>
               <Field orientation="horizontal">
                 <input type="hidden" {...register("email")} />
-                <input type="hidden" {...register("password")} />
-                <input type="hidden" {...register("registrationDate")} />
-                <input type="hidden" {...register("role")} />
                 <Button type="submit">
                 {isSubmitting ? (
                   <>
@@ -110,7 +87,7 @@ export const CustomerEdit = ({ email }: { email: string }) => {
                   "Submit"
                 )}
                 </Button>
-                <Button asChild variant="outline" type="button"><Link href={`/customers/${email}`}>Cancel</Link></Button>
+                <Button asChild variant="outline" type="button"><Link href={`/customers/${customer.email}`}>Cancel</Link></Button>
               </Field>
             </FieldGroup>
           </fieldset>

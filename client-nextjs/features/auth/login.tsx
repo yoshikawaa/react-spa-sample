@@ -8,13 +8,12 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input"
 import { Field, FieldGroup, FieldLabel, FieldSet } from "@/components/ui/field"
-import { postLogin } from "@/features/auth/api/auth";
+import { loginAction } from "@/app/actions/auth"; 
 import  { type User, UserSchema } from "@/features/auth/types/user";
 import { LoaderCircle } from "lucide-react";
 
 export const Login = () => {
   const { login } = useAuth();
-  const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -32,9 +31,8 @@ export const Login = () => {
     setErrorMessage(null);
     
     try {
-      await postLogin(data);
+      await loginAction(data);
       login({ username: data.username });
-      router.replace("/customers");
     } catch (error) {
       setErrorMessage("認証に失敗しました");
     } finally {

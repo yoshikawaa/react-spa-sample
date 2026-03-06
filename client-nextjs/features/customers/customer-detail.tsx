@@ -1,57 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { LoaderCircle } from "lucide-react";
+import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { getCustomer, deleteCustomer } from "@/features/customers/api/customers";
 import type { Customer } from "@/features/customers/types/customer";
+import { deleteCustomerAction } from "@/app/actions/customers";
 import { CustomerDeleteDialog } from "@/features/customers/customer-delete-dialog";
 
-export const CustomerDetail = ({ email }: { email: string }) => {
-  const router = useRouter();
-  const [customer, setCustomer] = useState<Customer | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+export const CustomerDetail = ({ customer }: { customer: Customer }) => {
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
   if (error) throw error;
 
-  useEffect(() => {
-    const fetchDetail = async () => {
-      try {
-        const data = await getCustomer({ email });
-        setCustomer(data);
-      } catch (err) {
-        setError(err);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchDetail();
-  }, [email]);
-
   const handleDelete = async () => {
     setIsDeleting(true);
     try {
-      await deleteCustomer({ email });
-      router.push("/customers");
-      router.refresh();
-    } catch (err) {
+      await deleteCustomerAction(customer.email);
+    } catch (err: any) {
+      if (err?.message === "NEXT_REDIRECT" || err?.digest?.includes("NEXT_REDIRECT")) {
+        throw err;
+      }
       setError(err);
     } finally {
       setIsDeleting(false);
     }
   };
-
-  if (isLoading) {
-    return <div className="flex justify-center"><LoaderCircle className="animate-spin" /></div>;
-  }
-
-  if (!customer) {
-    return <div className="text-center p-8">顧客データが見つかりませんでした。</div>;
-  }
 
   return (
     <>

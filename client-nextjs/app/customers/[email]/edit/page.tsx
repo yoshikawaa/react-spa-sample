@@ -1,9 +1,20 @@
-"use client";
-
-import { use } from "react";
+import { getCustomer } from "@/features/customers/api/customers";
 import { CustomerEdit } from "@/features/customers/customer-edit";
+import { notFound } from "next/navigation";
 
-export default function Page({ params }: { params: Promise<{ email: string }> }) {
-  const { email } = use(params);
-  return <CustomerEdit email={decodeURIComponent(email)} />;
+interface PageProps {
+  params: Promise<{ email: string }>;
+}
+
+export default async function Page({ params }: PageProps) {
+  const { email } = await params;
+  const decodedEmail = decodeURIComponent(email);
+
+  const customer = await getCustomer(decodedEmail);
+
+  if (!customer) {
+    notFound();
+  }
+
+  return <CustomerEdit customer={customer} />;
 }

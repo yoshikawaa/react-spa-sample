@@ -6,10 +6,10 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Field, FieldGroup, FieldLabel, FieldSet } from "@/components/ui/field"
-import { postCustomer } from "@/features/customers/api/customers";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Field, FieldGroup, FieldLabel, FieldSet } from "@/components/ui/field";
+import { postCustomerAction } from "@/app/actions/customers";
 import  { type Customer, CustomerSchema } from "@/features/customers/types/customer";
 import { LoaderCircle } from "lucide-react";
 
@@ -19,7 +19,7 @@ export const CustomerNew = () => {
   const [error, setError] = useState<unknown>(null);
 
   if (error) throw error;
-
+  
   const {
     register,
     handleSubmit,
@@ -37,10 +37,11 @@ export const CustomerNew = () => {
     setIsSubmitting(true);
     setError(null);
     try {
-      await postCustomer({ customer: data });
-      router.push("/customers");
-      router.refresh();
-    } catch (err) {
+      await postCustomerAction(data);
+    } catch (err: any) {
+      if (err?.message === "NEXT_REDIRECT" || err?.digest?.includes("NEXT_REDIRECT")) {
+        throw err;
+      }
       setError(err);
     } finally {
       setIsSubmitting(false);

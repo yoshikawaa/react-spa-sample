@@ -19,14 +19,26 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 export const action = async ({ request }: ActionFunctionArgs) => {
   const formData = await request.formData();
   const rawData = Object.fromEntries(formData);
-  
-  const validationResult = CustomerSchema.safeParse(rawData);
-  if (!validationResult.success) {
-    return data({ error: "入力内容が正しくありません" }, { status: 400 });
-  }
-
   const cookie = request.headers.get("Cookie");
+  
   try {
+    const currentCustomer = await getCustomer(
+      String(rawData.email),
+      cookie ? { Cookie: cookie } : {}
+    );
+    const updatedCustomer: Customer = {
+      ...currentCustomer,
+      name: String(rawData.name),
+      birthDate: String(rawData.birthDate),
+      phoneNumber: String(rawData.phoneNumber),
+      address: String(rawData.address),
+    };
+
+    const validationResult = CustomerSchema.safeParse(updatedCustomer);
+    if (!validationResult.success) {
+      return data({ error: "入力内容が正しくありません" }, { status: 400 });
+    }
+
     const apiResponse = await putCustomer(
       validationResult.data,
       cookie ? { Cookie: cookie } : {}

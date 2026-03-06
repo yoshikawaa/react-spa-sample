@@ -1,7 +1,8 @@
 import "./index.css";
 import type { ReactNode } from "react";
-import { Link, Links, Meta, Outlet, Scripts, ScrollRestoration, useFetcher, redirect, type ActionFunctionArgs, useRouteError, isRouteErrorResponse } from "react-router";
+import { Link, Links, Meta, Outlet, Scripts, ScrollRestoration, useFetcher, redirect, useNavigation, type ActionFunctionArgs, useRouteError, isRouteErrorResponse } from "react-router";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import { LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button"; 
 import { postLogout } from "@/features/auth/api/auth";
 import { ApiError } from "@/components/types/api-error";
@@ -21,6 +22,9 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 };
 
 export default function App() {
+  const navigation = useNavigation();
+  const isLoading = navigation.state !== "idle";
+
   return (
     <html lang="ja">
       <head>
@@ -35,8 +39,16 @@ export default function App() {
             <Header />
             <div className="container mx-auto px-4 flex items-center justify-center min-h-[80vh]">
               <div className="bg-white shadow-md rounded-lg p-8 min-w-[400px]">
-                {/* 各ルートのコンテンツがここに表示される */}
-                <Outlet />
+
+                {isLoading ? (
+                  <div className="flex items-center justify-center py-20">
+                    <LoaderCircle className="animate-spin" />
+                    <p className="text-gray-500 font-medium">Loading...</p>
+                  </div>
+                ) : (
+                  <Outlet />
+                )}
+
               </div>
             </div>
           </div>
