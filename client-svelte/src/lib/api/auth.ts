@@ -36,3 +36,18 @@ export const postLogout =  async (fetch: typeof globalThis.fetch) => {
 
   return;
 };
+
+export const getMe = async (fetch: typeof globalThis.fetch) => {
+  const response = await fetch(
+    "/api/me",
+    {
+      method: "GET",
+      headers: {
+        accept: "application/json",
+        "Content-Type": "application/json",
+      },
+    }
+  );
+
+  return response.ok ? await response.json() : null;
+};

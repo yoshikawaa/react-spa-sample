@@ -2,13 +2,44 @@ spring:
   application:
     name: rest-api
   datasource:
-    url: jdbc:h2:mem:testdb
-    driver-class-name: org.h2.Driver
-    username: sa
-    password:
+    url: jdbc:postgresql://<database-name>.postgres.database.azure.com:5432/demo?sslmode=require
+    #driver-class-name: org.h2.Driver
+    username: <user-name>
+    #password:
+    azure:
+      passwordless-enabled: true
+  sql:
+    init:
+      mode: always
+  data:
+    redis:
+      host: <redis-name>.redis.cache.windows.net
+      port: 6380
+      username: <user-name>
+      ssl:
+        enabled: true
+      azure:
+        passwordless-enabled: true
+  session:
+    redis:
+      namespace: spring:session:spa-sample
+  cloud:
+    azure:
+      active-directory:
+        enabled: true
+        profile:
+          tenant-id: <tenant-id>
+        credential:
+          client-id: <client-id>
+          client-secret: <client-secret>
+
+  main:
+    allow-circular-references: true
 
 logging:
   level:
     "[org.springframework.web.filter.CommonsRequestLoggingFilter]": DEBUG
     "[org.springframework.jdbc.core.JdbcTemplate]": DEBUG
     "[org.springframework.jdbc.core.StatementCreatorUtils]": TRACE
+    "[org.springframework.session.data.redis]": DEBUG
+    "[org.springframework.data.redis.core]": DEBUG

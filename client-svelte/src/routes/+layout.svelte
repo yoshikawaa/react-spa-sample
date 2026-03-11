@@ -8,14 +8,19 @@
 	import { Button } from "$lib/components/ui/button";
   import { LoaderCircle } from "lucide-svelte";
 
-	let { children } = $props();
+	let { children, data } = $props();
   const isLoading = $derived(!!navigating.to);
 
+  $effect(() => {
+    if (data.user) {
+      auth.login(data.user);
+    } else {
+      auth.logout();
+    }
+  });
+  
   const handleSubmit: SubmitFunction = () => {
     return async ({ result }) => {
-      if (result.type === 'redirect') {
-        auth.logout();
-      }
       await applyAction(result);
     };
   };

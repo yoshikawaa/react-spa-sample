@@ -25,20 +25,12 @@ public class SecurityConfig {
 
         http
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/login/**").permitAll()
                 .anyRequest().authenticated()
             )
-            .formLogin(form -> form
-                .successHandler((request, response, authentication) -> {
-                    response.setStatus(HttpServletResponse.SC_OK);
-                    response.setContentType("application/json;charset=UTF-8");
-                    // Swagger UIが期待するJSON形式をダミーで返す
-                    response.getWriter().write("{\"access_token\": \"dummy\", \"token_type\": \"Bearer\"}");
-                })
-                .failureHandler((request, response, exception) -> {
-                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                })
-            )
+            .oauth2Login(oauth -> oauth
+                // ログイン成功後、SvelteKit側の一覧画面にリダイレクトさせる
+                .defaultSuccessUrl("http://localhost:5173/customers", true))
             .logout(logout -> logout
                 .logoutSuccessHandler((request, response, authentication) -> {
                     response.setStatus(HttpServletResponse.SC_OK);
@@ -51,7 +43,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf
                 .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                 .csrfTokenRequestHandler(requestHandler)
-                .ignoringRequestMatchers("/login", "/v3/api-docs/**")
+                .ignoringRequestMatchers("/login/**", "/v3/api-docs/**")
             );
         return http.build();
     }    
